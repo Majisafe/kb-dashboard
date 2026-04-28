@@ -1,0 +1,97 @@
+{
+  "lastUpdated": "2026-04-28",
+  "updatedBy": "Gabe Elliott",
+
+  "kbSize": {
+    "total": 1531,
+    "published": 1467,
+    "english": 1235,
+    "spanish": 232,
+    "unpublished": 64,
+    "totalViews": 3051274
+  },
+
+  "freshness": [
+    { "label": "< 30 days", "count": 130, "risk": "low" },
+    { "label": "30–90 days", "count": 177, "risk": "low" },
+    { "label": "90 days – 1 yr", "count": 196, "risk": "medium" },
+    { "label": "1–2 years", "count": 149, "risk": "high" },
+    { "label": "2+ years", "count": 583, "risk": "critical" }
+  ],
+
+  "cleanupProgress": {
+    "total": 286,
+    "items": [
+      { "label": "No Issues Found", "count": 144, "group": "resolved" },
+      { "label": "Done", "count": 46, "group": "resolved" },
+      { "label": "Verified Clean", "count": 13, "group": "resolved" },
+      { "label": "Dropped", "count": 12, "group": "resolved" },
+      { "label": "Needs SME", "count": 28, "group": "remaining" },
+      { "label": "Needs Transcription", "count": 22, "group": "remaining" },
+      { "label": "Partially Verified", "count": 11, "group": "remaining" },
+      { "label": "Needs SME Review", "count": 10, "group": "remaining" }
+    ]
+  },
+
+  "smartsheetTracker": {
+    "total": 161,
+    "resolved": 83,
+    "remaining": 78
+  },
+
+  "teamOwnership": [
+    { "name": "TBD", "count": 39 },
+    { "name": "Evan Y.", "count": 23 },
+    { "name": "Shay C.", "count": 19 },
+    { "name": "Manny R.", "count": 17 },
+    { "name": "Janatta V.", "count": 16 },
+    { "name": "Sam B.", "count": 13 },
+    { "name": "Brandon S.", "count": 3 },
+    { "name": "Jonathan H.", "count": 2 },
+    { "name": "Gabe E.", "count": 1 },
+    { "name": "Alfredo A.", "count": 1 }
+  ],
+
+  "worstArticles": [
+    { "title": "Rain Switch On", "id": null, "dislikes": 14, "likes": 0, "views": 1847, "readThrough": 0.31, "status": "Not tracked" },
+    { "title": "App Help", "id": 962532, "dislikes": 12, "likes": 25, "views": 70729, "readThrough": 0.63, "status": "Needs SME" },
+    { "title": "(NC) No Connect", "id": 957184, "dislikes": 7, "likes": 27, "views": 12445, "readThrough": 0.67, "status": "Not tracked" },
+    { "title": "Firmware Reference & Download", "id": 951085, "dislikes": 6, "likes": 3, "views": 11891, "readThrough": 0.82, "status": "Done" },
+    { "title": "(SHD) Station High Depletion", "id": 957296, "dislikes": 5, "likes": 42, "views": 9491, "readThrough": 0.64, "status": "Not tracked" }
+  ],
+
+  "contentGaps": [
+    { "term": "bacnet", "searches": 20, "answerRate": 0, "gap": "No article exists" },
+    { "term": "spanish", "searches": 25, "answerRate": 10, "gap": "58 Spanish articles deleted/inaccessible" },
+    { "term": "quarantine", "searches": 15, "answerRate": 40, "gap": "Internal procedure not documented publicly" },
+    { "term": "rma", "searches": 18, "answerRate": 60, "gap": "No customer-facing version" },
+    { "term": "sim card", "searches": 14, "answerRate": 50, "gap": "Internal only — team flagged for public" },
+    { "term": "verizon", "searches": 12, "answerRate": 30, "gap": "Carrier-specific troubleshooting missing" },
+    { "term": "event pause", "searches": 11, "answerRate": 70, "gap": "Article exists but content outdated" },
+    { "term": "decoder errors", "searches": 9, "answerRate": 20, "gap": "No comprehensive troubleshooting guide" }
+  ],
+
+  "aiReadiness": {
+    "readyPercent": 75,
+    "blockers": [
+      { "label": "Video-only articles", "count": 22, "impact": "AI agent can't read videos — zero coverage" },
+      { "label": "Needs transcription", "count": 22, "impact": "Key content locked in video format" },
+      { "label": "Thin content", "count": 14, "impact": "Not enough context for useful AI answers" },
+      { "label": "Missing procedural steps", "count": 38, "impact": "AI can't walk users through processes" },
+      { "label": "Ambiguous references", "count": 62, "impact": "AI might give wrong answer" }
+    ]
+  },
+
+  "topCategories": [
+    { "name": "Messages & Alerts", "count": 43 },
+    { "name": "WeatherTRAK Central", "count": 27 },
+    { "name": "BaseStation 3200", "count": 25 },
+    { "name": "PipeView: Hydraulics", "count": 24 },
+    { "name": "WT Central: Manage Controller", "count": 24 },
+    { "name": "WeatherTRAK Controllers", "count": 21 },
+    { "name": "BaseStation 1000", "count": 18 },
+    { "name": "WT ET Pro2", "count": 18 },
+    { "name": "BaseManager: Setup", "count": 17 },
+    { "name": "WT ET Plus", "count": 16 }
+  ]
+}

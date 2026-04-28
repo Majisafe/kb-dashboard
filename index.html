@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HydroPoint KB Health Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c14;
+  --card: #0f1520;
+  --card-hover: #151d2e;
+  --border: #1a2235;
+  --accent: #22d3ee;
+  --accent-dim: rgba(34,211,238,0.1);
+  --green: #10b981;
+  --green-dim: rgba(16,185,129,0.1);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,0.1);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.1);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.1);
+  --blue: #3b82f6;
+  --blue-dim: rgba(59,130,246,0.1);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --font: 'DM Sans', -apple-system, sans-serif;
+  --mono: 'DM Mono', 'JetBrains Mono', monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  padding: 28px 24px;
+}
+#loading {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 60vh; color: var(--text-dim); font-size: 14px;
+}
+.header { margin-bottom: 28px; }
+.header h1 {
+  font-size: 28px; font-weight: 700; letter-spacing: -0.03em;
+  display: flex; align-items: baseline; gap: 12px;
+}
+.header .badge {
+  font-size: 10px; color: var(--accent); background: var(--accent-dim);
+  padding: 3px 10px; border-radius: 20px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.header .sub { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+
+/* Tabs */
+.tabs {
+  display: flex; gap: 2px; border-bottom: 1px solid var(--border);
+  margin-bottom: 24px; overflow-x: auto;
+}
+.tab {
+  background: none; border: none; cursor: pointer;
+  padding: 10px 18px; font-size: 13px; font-weight: 500;
+  font-family: var(--font); color: var(--text-dim);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: all 0.2s; white-space: nowrap;
+}
+.tab:hover { color: var(--text-muted); }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* Content */
+.tab-content { display: none; }
+.tab-content.active { display: flex; flex-direction: column; gap: 20px; }
+
+/* Stat cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px 24px; position: relative;
+  overflow: hidden; transition: transform 0.2s, border-color 0.2s;
+}
+.stat-card:hover { transform: translateY(-2px); border-color: var(--text-dim); }
+.stat-card .bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.stat-card .label {
+  font-size: 12px; color: var(--text-muted); margin-bottom: 8px;
+  letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500;
+}
+.stat-card .value {
+  font-size: 34px; font-weight: 700; font-family: var(--mono);
+  line-height: 1.1;
+}
+.stat-card .sub { font-size: 11px; color: var(--text-dim); margin-top: 6px; }
+
+/* Section card */
+.section {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 24px; position: relative; overflow: hidden;
+}
+.section .accent-bar {
+  position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
+}
+.section h3 {
+  font-size: 15px; font-weight: 600; margin-bottom: 16px;
+  letter-spacing: 0.01em;
+}
+
+/* Horizontal bar */
+.hbar { display: flex; border-radius: 6px; overflow: hidden; height: 32px; background: var(--border); }
+.hbar-seg { min-width: 3px; transition: width 0.6s ease; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.legend-count { color: var(--text-dim); }
+
+/* Bar rows */
+.bar-row { margin-bottom: 10px; }
+.bar-row-header {
+  display: flex; justify-content: space-between;
+  font-size: 13px; color: var(--text-muted); margin-bottom: 4px;
+}
+.bar-row-label {
+  max-width: 65%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.bar-row-value { font-family: var(--mono); color: var(--text); font-size: 12px; }
+.bar-row-track { height: 6px; background: var(--border); border-radius: 3px; }
+.bar-row-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+/* Tables */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  text-align: left; padding: 8px 12px; color: var(--text-dim);
+  font-weight: 500; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.05em; border-bottom: 1px solid var(--border);
+}
+.data-table td {
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.data-table td.title-col { color: var(--text); font-weight: 500; }
+.data-table td .pill {
+  padding: 2px 8px; border-radius: 4px; font-family: var(--mono);
+  font-size: 12px; display: inline-block;
+}
+.pill-red { background: var(--red-dim); color: var(--red); }
+.pill-amber { background: var(--amber-dim); color: var(--amber); }
+.pill-green { background: var(--green-dim); color: var(--green); }
+
+/* Two-col stat */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.mini-stat {
+  border-radius: 8px; padding: 16px;
+}
+.mini-stat .big { font-size: 28px; font-weight: 700; font-family: var(--mono); }
+.mini-stat .caption { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* Tags */
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag {
+  padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+}
+
+/* Blocker card */
+.blocker {
+  padding: 14px 16px; border-radius: 8px; margin-bottom: 8px;
+  border-left: 3px solid transparent;
+}
+.blocker-header {
+  display: flex; justify-content: space-between; align-items: center;
+}
+.blocker-title { font-size: 14px; font-weight: 600; }
+.blocker-count { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+.blocker-impact { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+
+/* AI cards */
+.ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ai-card {
+  background: rgba(255,255,255,0.02); border-radius: 8px; padding: 16px;
+  border-top: 2px solid var(--accent);
+}
+.ai-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.ai-card p { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
+.ai-card .status {
+  font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600;
+  display: inline-block;
+}
+
+/* Note box */
+.note-box {
+  font-size: 12px; color: var(--text-dim); padding: 10px 14px;
+  border-radius: 6px; margin-top: 12px;
+}
+
+/* Gradient box */
+.gradient-box {
+  background: linear-gradient(135deg, var(--accent-dim), var(--purple-dim));
+  border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+}
+.gradient-box h4 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.gradient-box p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+/* Gap row */
+.gap-row {
+  padding: 12px 16px; border-radius: 8px; margin-bottom: 4px;
+}
+.gap-row:nth-child(odd) { background: rgba(255,255,255,0.02); }
+.gap-header { display: flex; justify-content: space-between; align-items: center; }
+.gap-title { font-size: 13px; font-weight: 500; }
+.gap-owner {
+  font-size: 11px; padding: 2px 8px; border-radius: 4px;
+}
+.gap-note { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+
+.footer {
+  text-align: center; padding: 32px 0 8px;
+  font-size: 11px; color: var(--text-dim);
+}
+
+@media (max-width: 640px) {
+  body { padding: 16px 12px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+  .ai-grid { grid-template-columns: 1fr; }
+  .stat-card .value { font-size: 26px; }
+  .header h1 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+
+<div id="loading">Loading dashboard data…</div>
+<div id="app" style="display:none">
+
+  <div class="header">
+    <h1>HydroPoint KB Health <span class="badge">Live</span></h1>
+    <div class="sub" id="last-updated"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="progress">Cleanup Progress</button>
+    <button class="tab" data-tab="gaps">Content Gaps</button>
+    <button class="tab" data-tab="ai">AI Readiness</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="tab-content active" id="tab-overview"></div>
+
+  <!-- PROGRESS -->
+  <div class="tab-content" id="tab-progress"></div>
+
+  <!-- GAPS -->
+  <div class="tab-content" id="tab-gaps"></div>
+
+  <!-- AI -->
+  <div class="tab-content" id="tab-ai"></div>
+
+  <div class="footer" id="footer"></div>
+</div>
+
+<script>
+const C = {
+  accent:'#22d3ee', green:'#10b981', amber:'#f59e0b', red:'#ef4444',
+  purple:'#a78bfa', blue:'#3b82f6', dim:'#64748b', darkRed:'#991b1b',
+  accentDim:'rgba(34,211,238,0.1)', greenDim:'rgba(16,185,129,0.1)',
+  amberDim:'rgba(245,158,11,0.1)', redDim:'rgba(239,68,68,0.1)',
+  purpleDim:'rgba(167,139,250,0.1)', blueDim:'rgba(59,130,246,0.1)',
+};
+
+const statusColors = {
+  'No Issues Found': C.green, 'Done': C.accent, 'Verified Clean': '#06b6d4',
+  'Dropped': C.dim, 'Needs SME': C.amber, 'Needs Transcription': C.purple,
+  'Partially Verified': C.blue, 'Needs SME Review': '#fb923c', 'Blocked': C.red,
+};
+
+const freshnessColors = { low: C.green, medium: C.amber, high: C.red, critical: C.darkRed };
+
+function statCard(label, value, sub, color=C.accent) {
+  return `<div class="stat-card"><div class="bar" style="background:${color}"></div>
+    <div class="label">${label}</div>
+    <div class="value" style="color:${color}">${value}</div>
+    ${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+}
+
+function section(title, content, accent=C.accent) {
+  return `<div class="section"><div class="accent-bar" style="background:${accent}"></div>
+    <h3>${title}</h3>${content}</div>`;
+}
+
+function hbar(items, total, colorFn) {
+  const segs = items.map(i => {
+    const w = (i.count / total * 100);
+    const c = colorFn ? colorFn(i) : (statusColors[i.label] || C.dim);
+    return `<div class="hbar-seg" style="width:${w}%;background:${c}" title="${i.label}: ${i.count}"></div>`;
+  }).join('');
+  const legend = items.map(i => {
+    const c = colorFn ? colorFn(i) : (statusColors[i.label] || C.dim);
+    return `<div class="legend-item"><div class="legend-dot" style="background:${c}"></div>
+      <span>${i.label}</span><span class="legend-count">(${i.count})</span></div>`;
+  }).join('');
+  return `<div class="hbar">${segs}</div><div class="legend">${legend}</div>`;
+}
+
+function barRow(label, value, max, color, sub='') {
+  const pct = Math.min(value / max * 100, 100);
+  return `<div class="bar-row">
+    <div class="bar-row-header"><span class="bar-row-label">${label}</span>
+      <span class="bar-row-value">${value}${sub ? ` <span style="color:var(--text-dim)">${sub}</span>` : ''}</span></div>
+    <div class="bar-row-track"><div class="bar-row-fill" style="width:${pct}%;background:${color}"></div></div></div>`;
+}
+
+function buildOverview(d) {
+  const resolved = d.cleanupProgress.items.filter(i=>i.group==='resolved').reduce((a,b)=>a+b.count,0);
+  const pct = Math.round(resolved / d.cleanupProgress.total * 100);
+  const stale = d.freshness.find(f=>f.label==='2+ years')?.count || 0;
+
+  const stats = `<div class="stats-grid">
+    ${statCard('Total Articles', d.kbSize.published.toLocaleString(), `${d.kbSize.english} EN · ${d.kbSize.spanish} ES · ${d.kbSize.unpublished} drafts`)}
+    ${statCard('Total Views', (d.kbSize.totalViews/1e6).toFixed(1)+'M', 'All time · English articles', C.blue)}
+    ${statCard('Top 20% Clean', pct+'%', `${resolved} of ${d.cleanupProgress.total} articles`, C.green)}
+    ${statCard('Stale (2+ years)', stale.toString(), `${Math.round(stale/d.kbSize.english*100)}% of English KB`, C.red)}
+  </div>`;
+
+  const freshBar = hbar(d.freshness, d.kbSize.english, i => freshnessColors[i.risk] || C.dim);
+  const freshSection = section('Article Freshness — Time Since Last Update',
+    freshBar + `<div class="note-box" style="background:var(--amber-dim)">47% of the English KB hasn't been updated in over 2 years. These are highest risk for stale content.</div>`, C.amber);
+
+  const catRows = d.topCategories.map(c => barRow(c.name, c.count, d.topCategories[0].count, C.blue, 'articles')).join('');
+  const catSection = section('Largest Article Categories', catRows, C.blue);
+
+  const worstRows = d.worstArticles.map(a => `<tr>
+    <td class="title-col">${a.title}</td>
+    <td><span class="pill pill-red">${a.dislikes}</span></td>
+    <td style="font-family:var(--mono);font-size:12px">${a.views.toLocaleString()}</td>
+    <td style="font-family:var(--mono);font-size:12px;color:${a.readThrough<0.4?C.red:a.readThrough<0.6?C.amber:'var(--text-muted)'}">${Math.round(a.readThrough*100)}%</td>
+  </tr>`).join('');
+  const worstSection = section('Most Disliked Articles — Answers to Improve',
+    `<div style="overflow-x:auto"><table class="data-table"><thead><tr>
+      <th>Article</th><th>Dislikes</th><th>Views</th><th>Read-Through</th>
+    </tr></thead><tbody>${worstRows}</tbody></table></div>`, C.red);
+
+  document.getElementById('tab-overview').innerHTML = stats + freshSection + catSection + worstSection;
+}
+
+function buildProgress(d) {
+  const resolved = d.cleanupProgress.items.filter(i=>i.group==='resolved').reduce((a,b)=>a+b.count,0);
+  const remaining = d.cleanupProgress.total - resolved;
+
+  const stats = `<div class="stats-grid">
+    ${statCard('Articles Completed', '58', 'Content edits, link fixes, firmware updates', C.green)}
+    ${statCard('Phantom Drafts Cleared', '79', 'Via browser automation', C.accent)}
+    ${statCard('Broken Links Fixed', '25+', '13 in scope + 12 from full audit', C.blue)}
+    ${statCard('Remaining (Top 20%)', remaining.toString(), `of ${d.cleanupProgress.total} articles`, C.amber)}
+  </div>`;
+
+  const cleanupBar = hbar(d.cleanupProgress.items, d.cleanupProgress.total);
+  const cleanupSection = section(`Top 20% Core Articles — ${Math.round(resolved/d.cleanupProgress.total*100)}% Resolved`, cleanupBar, C.green);
+
+  const ssItems = [
+    {label:'Done',count:58,group:'resolved'},{label:'Needs SME',count:34,group:'remaining'},
+    {label:'Needs Transcription',count:22,group:'remaining'},{label:'Verified Clean',count:13,group:'resolved'},
+    {label:'Dropped',count:12,group:'resolved'},{label:'Partially Verified',count:11,group:'remaining'},
+    {label:'Needs SME Review',count:10,group:'remaining'},{label:'Blocked',count:1,group:'remaining'}
+  ];
+  const ssBar = hbar(ssItems, d.smartsheetTracker.total);
+  const ssStats = `<div class="two-col" style="margin-top:16px">
+    <div class="mini-stat" style="background:${C.greenDim}"><div class="big" style="color:${C.green}">52%</div><div class="caption">Resolved (${d.smartsheetTracker.resolved} articles)</div></div>
+    <div class="mini-stat" style="background:${C.amberDim}"><div class="big" style="color:${C.amber}">48%</div><div class="caption">Remaining (${d.smartsheetTracker.remaining} articles)</div></div>
+  </div>`;
+  const ssSection = section(`Smartsheet Tracker — ${d.smartsheetTracker.total} Articles`, ssBar + ssStats, C.accent);
+
+  const ownerMax = d.teamOwnership[0].count;
+  const ownerRows = d.teamOwnership.map(o =>
+    barRow(o.name, o.count, ownerMax, o.name==='TBD'?C.red:C.purple, o.name==='TBD'?'⚠ unassigned':'')
+  ).join('');
+  const ownerNote = `<div class="note-box" style="background:${C.redDim}">⚠ 39 articles (29%) have no assigned owner. These need to be triaged and assigned.</div>`;
+  const ownerSection = section('Team Ownership (Janata\'s Tracker)', ownerRows + ownerNote, C.purple);
+
+  const pipeline = `<div class="section"><h3>Pipeline: Next Batch</h3>
+    <div class="two-col">
+      <div class="mini-stat" style="background:${C.accentDim}"><div class="big" style="color:${C.accent}">89</div><div class="caption">Articles identified, not yet scanned</div></div>
+      <div class="mini-stat" style="background:${C.purpleDim}"><div class="big" style="color:${C.purple}">29</div><div class="caption">New articles to create</div></div>
+    </div></div>`;
+
+  document.getElementById('tab-progress').innerHTML = stats + cleanupSection + ssSection + ownerSection + pipeline;
+}
+
+function buildGaps(d) {
+  const intro = `<div style="background:${C.accentDim};border-radius:8px;padding:14px 16px;font-size:13px;color:var(--text-muted)">
+    Based on 22,768 search events (May 2021 – April 2026). Content gaps are topics users search for but can't find answers to.</div>`;
+
+  const gapRows = d.contentGaps.map(g => `<tr>
+    <td class="title-col">"${g.term}"</td>
+    <td style="font-family:var(--mono);font-size:12px">${g.searches}</td>
+    <td><span class="pill ${g.answerRate===0?'pill-red':g.answerRate<50?'pill-amber':'pill-green'}">${g.answerRate}%</span></td>
+    <td style="font-size:12px;max-width:260px">${g.gap}</td>
+  </tr>`).join('');
+  const gapTable = section('Search Terms with Low or Zero Answer Rates',
+    `<div style="overflow-x:auto"><table class="data-table"><thead><tr>
+      <th>Search Term</th><th>Searches</th><th>Answer Rate</th><th>Gap</th>
+    </tr></thead><tbody>${gapRows}</tbody></table></div>`, C.red);
+
+  const goodTags = ['flow','controller','valve','alert','firmware','station','program','sensor','install','basestation']
+    .map(kw => `<span class="tag" style="background:${C.greenDim};color:${C.green}">${kw} ✓</span>`).join('');
+  const goodSection = section('High-Traffic Keywords — KB is Working Well',
+    `<p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Core product keywords all have 92–100% answer rates.</p>
+    <div class="tag-cloud">${goodTags}</div>`, C.green);
+
+  const teamGaps = [
+    {title:'Customer-facing RMA procedure',note:'Multiple team members flagged — only internal version exists',owner:'TBD'},
+    {title:'SIM card swap instructions',note:'Shay C.: "Can this be made customer facing?"',owner:'Shay C.'},
+    {title:'Decoder error code guide',note:'No comprehensive troubleshooting guide exists',owner:'TBD'},
+    {title:'FM350 Installation updates',note:'"Pre-calibrated" language outdated per product changes',owner:'TBD'},
+    {title:'WeatherTRAK Home Page screenshots',note:'Screenshots don\'t match current interface',owner:'TBD'},
+    {title:'72-96 Station Controller Overview',note:'Comprehensive guide needed — extension controllers, install, troubleshooting',owner:'TBD'},
+  ].map(g => `<div class="gap-row"><div class="gap-header">
+    <span class="gap-title">${g.title}</span>
+    <span class="gap-owner" style="background:${g.owner==='TBD'?C.redDim:C.purpleDim};color:${g.owner==='TBD'?C.red:C.purple}">${g.owner}</span>
+    </div><div class="gap-note">${g.note}</div></div>`).join('');
+  const teamSection = section('Team-Identified Gaps (from Janata\'s Feedback)', teamGaps, C.amber);
+
+  document.getElementById('tab-gaps').innerHTML = intro + gapTable + goodSection + teamSection;
+}
+
+function buildAI(d) {
+  const ai = d.aiReadiness;
+  const stats = `<div class="stats-grid">
+    ${statCard('AI-Ready Articles', '~'+ai.readyPercent+'%', 'Of top 20% (215 of 286)', C.green)}
+    ${statCard('Video Blockers', '44', '22 video-only + 22 need transcription', C.red)}
+    ${statCard('Core Topic Coverage', '92%+', 'Answer rate for main product keywords', C.accent)}
+  </div>`;
+
+  const blockers = ai.blockers.map((b,i) => `<div class="blocker" style="background:${i===0?C.redDim:'rgba(255,255,255,0.02)'};border-left-color:${i<2?C.red:'transparent'}">
+    <div class="blocker-header">
+      <span class="blocker-title">${b.label}</span>
+      <span class="blocker-count" style="color:${i<2?C.red:C.amber}">${b.count}</span>
+    </div>
+    <div class="blocker-impact">${b.impact}</div>
+  </div>`).join('');
+  const blockerSection = section('AI Readiness Blockers — Ranked by Impact', blockers, C.red);
+
+  const cards = [
+    {title:'Text content',desc:'Every article needs searchable text — not just videos',status:'75% ready',color:C.green},
+    {title:'Clear procedures',desc:'Numbered steps for every how-to article',status:'Needs audit',color:C.amber},
+    {title:'Defined terms',desc:'HydroPoint-specific terms explained on first use',status:'Needs audit',color:C.amber},
+    {title:'Accurate info',desc:'Firmware versions, procedures match current reality',status:'52% verified',color:C.blue},
+  ].map(r => `<div class="ai-card" style="border-top-color:${r.color}">
+    <h4>${r.title}</h4><p>${r.desc}</p>
+    <span class="status" style="background:${r.color==='#10b981'?C.greenDim:r.color==='#f59e0b'?C.amberDim:C.blueDim};color:${r.color}">${r.status}</span>
+  </div>`).join('');
+  const aiCards = section('What an AI Support Agent Needs', `<div class="ai-grid">${cards}</div>`, C.accent);
+
+  const timeline = `<div class="gradient-box">
+    <h4>Projected Timeline</h4>
+    <p>At current velocity (58 articles in ~6 weeks), the top 20% cleanup will complete in approximately 3–4 more weeks.
+    Full KB coverage (including next batch of 89 + video transcriptions) is estimated at 8–10 weeks.
+    The AI agent can be deployed on the clean subset while remaining articles are in progress.</p>
+  </div>`;
+
+  document.getElementById('tab-ai').innerHTML = stats + blockerSection + aiCards + timeline;
+}
+
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// Load data
+fetch('data.json')
+  .then(r => r.json())
+  .then(d => {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('last-updated').textContent =
+      `Helpjuice Knowledge Base — Last updated ${d.lastUpdated} by ${d.updatedBy}`;
+    document.getElementById('footer').textContent =
+      `Data sources: Helpjuice API, HJ Analytics Export, Smartsheet Tracker, Team Project Sheet · Updated by ${d.updatedBy}`;
+    buildOverview(d);
+    buildProgress(d);
+    buildGaps(d);
+    buildAI(d);
+  })
+  .catch(err => {
+    document.getElementById('loading').innerHTML =
+      `<div style="text-align:center"><div style="color:var(--red);margin-bottom:8px">Failed to load data.json</div>
+      <div style="font-size:12px">Make sure data.json is in the same directory as this file.</div>
+      <div style="font-size:11px;margin-top:8px;color:var(--text-dim)">${err}</div></div>`;
+  });
+</script>
+</body>
+</html>
