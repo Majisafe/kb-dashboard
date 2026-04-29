@@ -23,6 +23,8 @@
   --purple-dim: rgba(167,139,250,0.1);
   --blue: #3b82f6;
   --blue-dim: rgba(59,130,246,0.1);
+  --gray: #64748b;
+  --gray-dim: rgba(100,116,139,0.15);
   --text: #f1f5f9;
   --text-muted: #94a3b8;
   --text-dim: #64748b;
@@ -37,6 +39,10 @@ body {
   min-height: 100vh;
   padding: 28px 24px;
 }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font-family: inherit; }
+
 #loading {
   display: flex; align-items: center; justify-content: center;
   min-height: 60vh; color: var(--text-dim); font-size: 14px;
@@ -66,12 +72,16 @@ body {
 .tab {
   background: none; border: none; cursor: pointer;
   padding: 10px 18px; font-size: 13px; font-weight: 500;
-  font-family: var(--font); color: var(--text-dim);
+  color: var(--text-dim);
   border-bottom: 2px solid transparent; margin-bottom: -1px;
   transition: all 0.2s; white-space: nowrap;
 }
 .tab:hover { color: var(--text-muted); }
 .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab .count {
+  font-family: var(--mono); font-size: 11px; color: var(--text-dim);
+  margin-left: 6px;
+}
 
 /* Content */
 .tab-content { display: none; }
@@ -140,22 +150,33 @@ body {
   text-align: left; padding: 8px 12px; color: var(--text-dim);
   font-weight: 500; font-size: 11px; text-transform: uppercase;
   letter-spacing: 0.05em; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--card); z-index: 2;
 }
+.data-table th.sortable { cursor: pointer; user-select: none; }
+.data-table th.sortable:hover { color: var(--text); }
+.data-table th .arrow { color: var(--accent); margin-left: 4px; }
 .data-table td {
   padding: 10px 12px; border-bottom: 1px solid var(--border);
-  color: var(--text-muted);
+  color: var(--text-muted); vertical-align: top;
 }
-.data-table td.title-col { color: var(--text); font-weight: 500; }
-.data-table td .pill {
+.data-table td.title-col { color: var(--text); font-weight: 500; max-width: 320px; }
+.data-table tr:hover td { background: rgba(255,255,255,0.02); }
+.data-table .pill {
   padding: 2px 8px; border-radius: 4px; font-family: var(--mono);
-  font-size: 12px; display: inline-block;
+  font-size: 11px; display: inline-block; white-space: nowrap;
 }
 .pill-red { background: var(--red-dim); color: var(--red); }
 .pill-amber { background: var(--amber-dim); color: var(--amber); }
 .pill-green { background: var(--green-dim); color: var(--green); }
+.pill-blue { background: var(--blue-dim); color: var(--blue); }
+.pill-purple { background: var(--purple-dim); color: var(--purple); }
+.pill-gray { background: var(--gray-dim); color: var(--gray); }
+.pill-accent { background: var(--accent-dim); color: var(--accent); }
 
-/* Two-col stat */
+/* Two-col */
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .mini-stat {
   border-radius: 8px; padding: 16px;
 }
@@ -168,44 +189,11 @@ body {
   padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
 }
 
-/* Blocker card */
-.blocker {
-  padding: 14px 16px; border-radius: 8px; margin-bottom: 8px;
-  border-left: 3px solid transparent;
-}
-.blocker-header {
-  display: flex; justify-content: space-between; align-items: center;
-}
-.blocker-title { font-size: 14px; font-weight: 600; }
-.blocker-count { font-family: var(--mono); font-size: 18px; font-weight: 700; }
-.blocker-impact { font-size: 12px; color: var(--text-dim); margin-top: 6px; }
-
-/* AI cards */
-.ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.ai-card {
-  background: rgba(255,255,255,0.02); border-radius: 8px; padding: 16px;
-  border-top: 2px solid var(--accent);
-}
-.ai-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-.ai-card p { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
-.ai-card .status {
-  font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600;
-  display: inline-block;
-}
-
 /* Note box */
 .note-box {
   font-size: 12px; color: var(--text-dim); padding: 10px 14px;
   border-radius: 6px; margin-top: 12px;
 }
-
-/* Gradient box */
-.gradient-box {
-  background: linear-gradient(135deg, var(--accent-dim), var(--purple-dim));
-  border: 1px solid var(--border); border-radius: 12px; padding: 24px;
-}
-.gradient-box h4 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
-.gradient-box p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
 
 /* Gap row */
 .gap-row {
@@ -224,13 +212,87 @@ body {
   font-size: 11px; color: var(--text-dim);
 }
 
+/* === Issues tab === */
+.issues-toolbar {
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 16px;
+}
+.view-toggle {
+  display: flex; gap: 4px; background: var(--bg); padding: 3px;
+  border-radius: 8px; border: 1px solid var(--border);
+}
+.view-toggle button {
+  background: none; border: none; cursor: pointer;
+  padding: 6px 14px; font-size: 12px; font-weight: 500;
+  color: var(--text-dim); border-radius: 6px;
+}
+.view-toggle button.active { background: var(--accent-dim); color: var(--accent); }
+
+.filter-bar {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px; padding: 14px 16px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.filter-bar select, .filter-bar input {
+  background: var(--bg); border: 1px solid var(--border);
+  color: var(--text); padding: 7px 10px; font-size: 12px;
+  border-radius: 6px; font-family: var(--font); width: 100%;
+}
+.filter-bar select:focus, .filter-bar input:focus {
+  outline: none; border-color: var(--accent);
+}
+.filter-bar label {
+  font-size: 10px; color: var(--text-dim); text-transform: uppercase;
+  letter-spacing: 0.06em; display: block; margin-bottom: 4px;
+}
+.filter-actions {
+  display: flex; gap: 10px; align-items: center; padding: 0 4px;
+  font-size: 12px; color: var(--text-muted);
+}
+.filter-actions button {
+  background: var(--accent-dim); color: var(--accent);
+  border: 1px solid var(--accent); padding: 6px 12px;
+  font-size: 11px; border-radius: 6px; cursor: pointer; font-weight: 500;
+}
+.filter-actions button.secondary {
+  background: transparent; border-color: var(--border); color: var(--text-muted);
+}
+.checkbox-toggle {
+  display: flex; align-items: center; gap: 6px; cursor: pointer;
+}
+.checkbox-toggle input { accent-color: var(--accent); }
+
+/* Table container with horizontal scroll */
+.table-wrap {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; overflow: auto; max-height: 70vh;
+}
+.empty-state {
+  padding: 40px; text-align: center; color: var(--text-dim); font-size: 13px;
+}
+.flag-icon {
+  display: inline-block; width: 14px; height: 14px; border-radius: 3px;
+  margin-right: 4px; vertical-align: middle;
+}
+.flag-red { background: var(--red); }
+.flag-amber { background: var(--amber); }
+.flag-gray { background: var(--gray); }
+
+/* Confidence indicator */
+.conf-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  display: inline-block; margin-right: 4px;
+}
+
 @media (max-width: 640px) {
   body { padding: 16px 12px; }
   .stats-grid { grid-template-columns: 1fr 1fr; }
-  .two-col { grid-template-columns: 1fr; }
-  .ai-grid { grid-template-columns: 1fr; }
+  .two-col, .three-col, .four-col { grid-template-columns: 1fr; }
   .stat-card .value { font-size: 26px; }
   .header h1 { font-size: 22px; }
+  .filter-bar { grid-template-columns: 1fr 1fr; }
 }
 </style>
 </head>
@@ -247,21 +309,16 @@ body {
   <div class="tabs">
     <button class="tab active" data-tab="overview">Overview</button>
     <button class="tab" data-tab="progress">Cleanup Progress</button>
+    <button class="tab" data-tab="issues">Issues<span class="count" id="issues-count"></span></button>
     <button class="tab" data-tab="gaps">Content Gaps</button>
-    <button class="tab" data-tab="ai">AI Readiness</button>
+    <button class="tab" data-tab="analytics">HJ Analytics</button>
   </div>
 
-  <!-- OVERVIEW -->
   <div class="tab-content active" id="tab-overview"></div>
-
-  <!-- PROGRESS -->
   <div class="tab-content" id="tab-progress"></div>
-
-  <!-- GAPS -->
+  <div class="tab-content" id="tab-issues"></div>
   <div class="tab-content" id="tab-gaps"></div>
-
-  <!-- AI -->
-  <div class="tab-content" id="tab-ai"></div>
+  <div class="tab-content" id="tab-analytics"></div>
 
   <div class="footer" id="footer"></div>
 </div>
@@ -269,19 +326,54 @@ body {
 <script>
 const C = {
   accent:'#22d3ee', green:'#10b981', amber:'#f59e0b', red:'#ef4444',
-  purple:'#a78bfa', blue:'#3b82f6', dim:'#64748b', darkRed:'#991b1b',
+  purple:'#a78bfa', blue:'#3b82f6', dim:'#64748b', gray:'#64748b', darkRed:'#991b1b',
   accentDim:'rgba(34,211,238,0.1)', greenDim:'rgba(16,185,129,0.1)',
   amberDim:'rgba(245,158,11,0.1)', redDim:'rgba(239,68,68,0.1)',
   purpleDim:'rgba(167,139,250,0.1)', blueDim:'rgba(59,130,246,0.1)',
 };
 
-const statusColors = {
-  'No Issues Found': C.green, 'Done': C.accent, 'Verified Clean': '#06b6d4',
-  'Dropped': C.dim, 'Needs SME': C.amber, 'Needs Transcription': C.purple,
-  'Partially Verified': C.blue, 'Needs SME Review': '#fb923c', 'Blocked': C.red,
+const STATUS_COLORS = {
+  'No Issues Found': C.green,
+  'Verified Clean': C.green,
+  'Done': C.accent,
+  'Dropped': C.gray,
+  'Needs SME': C.amber,
+  'Needs Transcription': C.purple,
+  'Partially Verified': C.blue,
+  'Needs SME Review': '#fb923c',
+  'Not tracked': C.dim,
+  'Open': C.red,
+  'Blocked': C.red,
 };
 
-const freshnessColors = { low: C.green, medium: C.amber, high: C.red, critical: C.darkRed };
+const FRESHNESS_COLORS = { low: C.green, medium: C.amber, high: C.red, critical: '#991b1b' };
+
+const PRIORITY_COLORS = { High: C.red, Medium: C.amber, Low: C.gray };
+
+const TAG_COLORS = { broken_link: C.red, content: C.amber, typo: C.blue, formatting: C.purple };
+
+const PRODUCT_COLORS = { WeatherTRAK: C.accent, Baseline: C.purple, WaterCompass: C.blue, General: C.gray };
+
+const CONFIDENCE_COLORS = { High: C.green, Medium: C.amber, Low: C.red, 'N/A': C.gray };
+
+let DATA = null;
+let ARCHIVE = null;
+let issuesView = 'open';        // 'open' | 'resolved'
+let archiveLoaded = false;
+let sortKey = 'priority';
+let sortDir = 'desc';
+let filters = {};
+
+// ---------- helpers ----------
+const fmt = {
+  num: n => (n ?? 0).toLocaleString(),
+  date: d => d || '—',
+  daysAgo: d => {
+    if (!d) return null;
+    const ms = Date.now() - new Date(d).getTime();
+    return Math.floor(ms / 86400000);
+  },
+};
 
 function statCard(label, value, sub, color=C.accent) {
   return `<div class="stat-card"><div class="bar" style="background:${color}"></div>
@@ -298,11 +390,11 @@ function section(title, content, accent=C.accent) {
 function hbar(items, total, colorFn) {
   const segs = items.map(i => {
     const w = (i.count / total * 100);
-    const c = colorFn ? colorFn(i) : (statusColors[i.label] || C.dim);
+    const c = colorFn ? colorFn(i) : (STATUS_COLORS[i.label] || C.dim);
     return `<div class="hbar-seg" style="width:${w}%;background:${c}" title="${i.label}: ${i.count}"></div>`;
   }).join('');
   const legend = items.map(i => {
-    const c = colorFn ? colorFn(i) : (statusColors[i.label] || C.dim);
+    const c = colorFn ? colorFn(i) : (STATUS_COLORS[i.label] || C.dim);
     return `<div class="legend-item"><div class="legend-dot" style="background:${c}"></div>
       <span>${i.label}</span><span class="legend-count">(${i.count})</span></div>`;
   }).join('');
@@ -317,158 +409,458 @@ function barRow(label, value, max, color, sub='') {
     <div class="bar-row-track"><div class="bar-row-fill" style="width:${pct}%;background:${color}"></div></div></div>`;
 }
 
+function pill(text, cls) {
+  return `<span class="pill ${cls}">${text}</span>`;
+}
+
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ---------- stale flag computation (browser-side using today's date) ----------
+function computeStaleFlags(issue) {
+  const flags = [];
+  const smeDays = fmt.daysAgo(issue.smeNotifiedDate);
+  const awaitingSme = ['Needs SME', 'Needs SME Review', 'Partially Verified'].includes(issue.trackerStatus);
+  if (issue.smeNotified && awaitingSme && smeDays != null && smeDays > 14) {
+    flags.push({ kind: 'sme_stale', label: `SME ${smeDays}d`, color: 'red' });
+  }
+  const pmDays = fmt.daysAgo(issue.pmApprovalDate);
+  if (issue.pmApproval === 'Pending' && pmDays != null && pmDays > 7) {
+    flags.push({ kind: 'pm_stale', label: `PM ${pmDays}d`, color: 'amber' });
+  }
+  const updateDays = fmt.daysAgo(issue.lastUpdated);
+  if (updateDays != null && updateDays > 30 && !['Done', 'Dropped', 'Verified Clean', 'No Issues Found'].includes(issue.trackerStatus)) {
+    flags.push({ kind: 'stuck', label: `Stuck ${updateDays}d`, color: 'gray' });
+  }
+  return flags;
+}
+
+// ============================================================
+// OVERVIEW
+// ============================================================
 function buildOverview(d) {
-  const resolved = d.cleanupProgress.items.filter(i=>i.group==='resolved').reduce((a,b)=>a+b.count,0);
-  const pct = Math.round(resolved / d.cleanupProgress.total * 100);
-  const stale = d.freshness.find(f=>f.label==='2+ years')?.count || 0;
+  const resolvedCount = d.cleanupProgress.items
+    .filter(i => i.group === 'resolved')
+    .reduce((a, b) => a + b.count, 0);
+  const total = d.cleanupProgress.total;
+  const pct = Math.round(resolvedCount / total * 100);
+  const stale = d.freshness.find(f => f.label === '2+ years')?.count || 0;
 
   const stats = `<div class="stats-grid">
-    ${statCard('Total Articles', d.kbSize.published.toLocaleString(), `${d.kbSize.english} EN · ${d.kbSize.spanish} ES · ${d.kbSize.unpublished} drafts`)}
+    ${statCard('Total Articles', fmt.num(d.kbSize.published), `${d.kbSize.english} EN · ${d.kbSize.spanish} ES · ${d.kbSize.unpublished} drafts`)}
     ${statCard('Total Views', (d.kbSize.totalViews/1e6).toFixed(1)+'M', 'All time · English articles', C.blue)}
-    ${statCard('Top 20% Clean', pct+'%', `${resolved} of ${d.cleanupProgress.total} articles`, C.green)}
-    ${statCard('Stale (2+ years)', stale.toString(), `${Math.round(stale/d.kbSize.english*100)}% of English KB`, C.red)}
+    ${statCard('Cleanup Progress', pct+'%', `${resolvedCount} of ${total} articles resolved`, C.green)}
+    ${statCard('Stale (2+ years)', fmt.num(stale), `${Math.round(stale/d.kbSize.english*100)}% of English KB`, C.red)}
   </div>`;
 
-  const freshBar = hbar(d.freshness, d.kbSize.english, i => freshnessColors[i.risk] || C.dim);
+  const freshBar = hbar(d.freshness, d.kbSize.english, i => FRESHNESS_COLORS[i.risk] || C.dim);
   const freshSection = section('Article Freshness — Time Since Last Update',
-    freshBar + `<div class="note-box" style="background:var(--amber-dim)">47% of the English KB hasn't been updated in over 2 years. These are highest risk for stale content.</div>`, C.amber);
+    freshBar + `<div class="note-box" style="background:var(--amber-dim)">${Math.round(stale/d.kbSize.english*100)}% of the English KB hasn't been updated in over 2 years. These are highest risk for stale content.</div>`,
+    C.amber);
 
-  const catRows = d.topCategories.map(c => barRow(c.name, c.count, d.topCategories[0].count, C.blue, 'articles')).join('');
+  const catRows = d.topCategories.map(c =>
+    barRow(c.name, c.count, d.topCategories[0].count, C.blue, 'articles')
+  ).join('');
   const catSection = section('Largest Article Categories', catRows, C.blue);
 
   const worstRows = d.worstArticles.map(a => `<tr>
-    <td class="title-col">${a.title}</td>
-    <td><span class="pill pill-red">${a.dislikes}</span></td>
-    <td style="font-family:var(--mono);font-size:12px">${a.views.toLocaleString()}</td>
+    <td class="title-col">${escapeHtml(a.title)}</td>
+    <td>${pill(a.dislikes, 'pill-red')}</td>
+    <td style="font-family:var(--mono);font-size:12px">${fmt.num(a.views)}</td>
     <td style="font-family:var(--mono);font-size:12px;color:${a.readThrough<0.4?C.red:a.readThrough<0.6?C.amber:'var(--text-muted)'}">${Math.round(a.readThrough*100)}%</td>
   </tr>`).join('');
   const worstSection = section('Most Disliked Articles — Answers to Improve',
     `<div style="overflow-x:auto"><table class="data-table"><thead><tr>
       <th>Article</th><th>Dislikes</th><th>Views</th><th>Read-Through</th>
-    </tr></thead><tbody>${worstRows}</tbody></table></div>`, C.red);
+    </tr></thead><tbody>${worstRows}</tbody></table></div>`,
+    C.red);
 
   document.getElementById('tab-overview').innerHTML = stats + freshSection + catSection + worstSection;
 }
 
+// ============================================================
+// CLEANUP PROGRESS — unified view
+// ============================================================
 function buildProgress(d) {
-  const resolved = d.cleanupProgress.items.filter(i=>i.group==='resolved').reduce((a,b)=>a+b.count,0);
-  const remaining = d.cleanupProgress.total - resolved;
+  const total = d.cleanupProgress.total;
+  const resolvedCount = d.cleanupProgress.items.filter(i => i.group === 'resolved').reduce((a,b)=>a+b.count,0);
+  const remaining = total - resolvedCount;
+  const pct = Math.round(resolvedCount / total * 100);
 
   const stats = `<div class="stats-grid">
-    ${statCard('Articles Completed', '58', 'Content edits, link fixes, firmware updates', C.green)}
-    ${statCard('Phantom Drafts Cleared', '79', 'Via browser automation', C.accent)}
-    ${statCard('Broken Links Fixed', '25+', '13 in scope + 12 from full audit', C.blue)}
-    ${statCard('Remaining (Top 20%)', remaining.toString(), `of ${d.cleanupProgress.total} articles`, C.amber)}
+    ${statCard('Unified Total', fmt.num(total), `Janata's tracker (${d.cleanupProgress.janataTrackerSize}) ∪ scan-discovered (${d.cleanupProgress.scanDiscoveredArticles})`, C.accent)}
+    ${statCard('Resolved', fmt.num(resolvedCount), `${pct}% of unified scope`, C.green)}
+    ${statCard('Remaining', fmt.num(remaining), `${100-pct}% of unified scope`, C.amber)}
+    ${statCard('Smartsheet Tracker', fmt.num(d.smartsheetTracker.total), `${d.smartsheetTracker.resolved} resolved · ${d.smartsheetTracker.remaining} remaining`, C.purple)}
   </div>`;
 
-  const cleanupBar = hbar(d.cleanupProgress.items, d.cleanupProgress.total);
-  const cleanupSection = section(`Top 20% Core Articles — ${Math.round(resolved/d.cleanupProgress.total*100)}% Resolved`, cleanupBar, C.green);
-
-  const ssItems = [
-    {label:'Done',count:58,group:'resolved'},{label:'Needs SME',count:34,group:'remaining'},
-    {label:'Needs Transcription',count:22,group:'remaining'},{label:'Verified Clean',count:13,group:'resolved'},
-    {label:'Dropped',count:12,group:'resolved'},{label:'Partially Verified',count:11,group:'remaining'},
-    {label:'Needs SME Review',count:10,group:'remaining'},{label:'Blocked',count:1,group:'remaining'}
-  ];
-  const ssBar = hbar(ssItems, d.smartsheetTracker.total);
-  const ssStats = `<div class="two-col" style="margin-top:16px">
-    <div class="mini-stat" style="background:${C.greenDim}"><div class="big" style="color:${C.green}">52%</div><div class="caption">Resolved (${d.smartsheetTracker.resolved} articles)</div></div>
-    <div class="mini-stat" style="background:${C.amberDim}"><div class="big" style="color:${C.amber}">48%</div><div class="caption">Remaining (${d.smartsheetTracker.remaining} articles)</div></div>
-  </div>`;
-  const ssSection = section(`Smartsheet Tracker — ${d.smartsheetTracker.total} Articles`, ssBar + ssStats, C.accent);
+  const cleanupBar = hbar(d.cleanupProgress.items, total);
+  const cleanupSection = section(`Article Status Breakdown — ${total} Articles (Janata's tracker + scan-discovered)`,
+    cleanupBar + `<div class="note-box" style="background:var(--accent-dim)">Article-level rollup. Janata's existing per-article statuses are preserved; articles surfaced only by the scan show as <strong>Not tracked</strong> until triaged.</div>`,
+    C.green);
 
   const ownerMax = d.teamOwnership[0].count;
   const ownerRows = d.teamOwnership.map(o =>
-    barRow(o.name, o.count, ownerMax, o.name==='TBD'?C.red:C.purple, o.name==='TBD'?'⚠ unassigned':'')
+    barRow(o.name, o.count, ownerMax, o.name === 'TBD' ? C.red : C.purple, o.name === 'TBD' ? '⚠ unassigned' : '')
   ).join('');
-  const ownerNote = `<div class="note-box" style="background:${C.redDim}">⚠ 39 articles (29%) have no assigned owner. These need to be triaged and assigned.</div>`;
-  const ownerSection = section('Team Ownership (Janata\'s Tracker)', ownerRows + ownerNote, C.purple);
+  const tbdCount = d.teamOwnership.find(o => o.name === 'TBD')?.count || 0;
+  const tbdPct = Math.round(tbdCount / d.teamOwnership.reduce((a,b)=>a+b.count,0) * 100);
+  const ownerNote = `<div class="note-box" style="background:${C.redDim}">⚠ ${tbdCount} articles (${tbdPct}%) have no assigned owner. These need to be triaged and assigned.</div>`;
+  const ownerSection = section("Team Ownership (Janata's Tracker)", ownerRows + ownerNote, C.purple);
 
-  const pipeline = `<div class="section"><h3>Pipeline: Next Batch</h3>
-    <div class="two-col">
-      <div class="mini-stat" style="background:${C.accentDim}"><div class="big" style="color:${C.accent}">89</div><div class="caption">Articles identified, not yet scanned</div></div>
-      <div class="mini-stat" style="background:${C.purpleDim}"><div class="big" style="color:${C.purple}">29</div><div class="caption">New articles to create</div></div>
-    </div></div>`;
-
-  document.getElementById('tab-progress').innerHTML = stats + cleanupSection + ssSection + ownerSection + pipeline;
+  document.getElementById('tab-progress').innerHTML = stats + cleanupSection + ownerSection;
 }
 
+// ============================================================
+// ISSUES TAB — the centerpiece
+// ============================================================
+function buildIssues(d) {
+  // Initial render of toolbar + filters + summary tiles + table shell
+  const root = document.getElementById('tab-issues');
+  root.innerHTML = `
+    <div id="issues-summary"></div>
+    <div class="issues-toolbar">
+      <div class="view-toggle">
+        <button data-view="open" class="active">Open</button>
+        <button data-view="resolved">Resolved</button>
+      </div>
+      <input type="search" id="issues-search" placeholder="Search article title…" style="flex:1;min-width:200px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:7px 12px;font-size:12px;border-radius:6px">
+      <label class="checkbox-toggle"><input type="checkbox" id="stale-only"> <span>Stale only</span></label>
+      <div id="resolved-controls" style="display:none;gap:10px;align-items:center;font-size:12px;color:var(--text-muted)">
+        <span>Last</span>
+        <select id="resolved-days" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 10px;font-size:12px;border-radius:6px">
+          <option value="30">30 days</option>
+          <option value="90">90 days</option>
+          <option value="365">1 year</option>
+          <option value="all">all</option>
+        </select>
+        <button id="load-archive" style="background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent);padding:6px 12px;font-size:11px;border-radius:6px;cursor:pointer">Load full archive</button>
+      </div>
+    </div>
+    <div class="filter-bar" id="filter-bar"></div>
+    <div class="filter-actions">
+      <span id="result-count"></span>
+      <button class="secondary" id="clear-filters">Clear filters</button>
+    </div>
+    <div class="table-wrap"><table class="data-table" id="issues-table">
+      <thead id="issues-thead"></thead>
+      <tbody id="issues-tbody"></tbody>
+    </table></div>
+  `;
+
+  // wire view toggle
+  root.querySelectorAll('.view-toggle button').forEach(b => {
+    b.addEventListener('click', () => {
+      root.querySelectorAll('.view-toggle button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      issuesView = b.dataset.view;
+      document.getElementById('resolved-controls').style.display = issuesView === 'resolved' ? 'flex' : 'none';
+      renderIssues();
+    });
+  });
+
+  // wire archive load
+  document.getElementById('load-archive').addEventListener('click', async () => {
+    if (archiveLoaded) return;
+    try {
+      const r = await fetch('resolved_archive.json');
+      ARCHIVE = await r.json();
+      archiveLoaded = true;
+      document.getElementById('load-archive').textContent = `Archive loaded (${ARCHIVE.issuesResolved.length})`;
+      document.getElementById('load-archive').style.opacity = '0.6';
+      renderIssues();
+    } catch (e) {
+      alert('Failed to load archive: ' + e.message);
+    }
+  });
+
+  document.getElementById('clear-filters').addEventListener('click', () => {
+    filters = {};
+    buildFilterBar();
+    document.getElementById('issues-search').value = '';
+    document.getElementById('stale-only').checked = false;
+    renderIssues();
+  });
+
+  document.getElementById('issues-search').addEventListener('input', renderIssues);
+  document.getElementById('stale-only').addEventListener('change', renderIssues);
+  document.getElementById('resolved-days').addEventListener('change', renderIssues);
+
+  buildFilterBar();
+  renderIssues();
+}
+
+function distinctValues(items, key) {
+  const s = new Set();
+  items.forEach(it => { if (it[key] != null && it[key] !== '') s.add(it[key]); });
+  return [...s].sort((a, b) => String(a).localeCompare(String(b)));
+}
+
+function buildFilterBar() {
+  const all = [...DATA.issuesOpen, ...DATA.issuesResolved];
+  const FILTERS = [
+    { key: 'kind', label: 'Issue Kind' },
+    { key: 'tag', label: 'Tag' },
+    { key: 'productLine', label: 'Product Line' },
+    { key: 'audience', label: 'Audience' },
+    { key: 'trackerStatus', label: 'Status' },
+    { key: 'priority', label: 'Priority' },
+    { key: 'confidence', label: 'Confidence' },
+    { key: 'currentOwner', label: 'Owner' },
+    { key: 'smeAssigned', label: 'SME' },
+    { key: 'pmApproval', label: 'PM Approval' },
+  ];
+  const bar = document.getElementById('filter-bar');
+  bar.innerHTML = FILTERS.map(f => {
+    const vals = distinctValues(all, f.key);
+    const opts = ['<option value="">All</option>',
+      ...vals.map(v => `<option value="${escapeHtml(v)}" ${filters[f.key]===v?'selected':''}>${escapeHtml(v)}</option>`)
+    ].join('');
+    return `<div><label>${f.label}</label><select data-filter="${f.key}">${opts}</select></div>`;
+  }).join('');
+  bar.querySelectorAll('select').forEach(sel => {
+    sel.addEventListener('change', e => {
+      const k = e.target.dataset.filter;
+      const v = e.target.value;
+      if (v) filters[k] = v; else delete filters[k];
+      renderIssues();
+    });
+  });
+}
+
+function getCurrentIssues() {
+  if (issuesView === 'open') return DATA.issuesOpen;
+  let resolved = [...DATA.issuesResolved];
+  if (archiveLoaded && ARCHIVE) resolved = resolved.concat(ARCHIVE.issuesResolved);
+  const days = document.getElementById('resolved-days').value;
+  if (days !== 'all') {
+    const cutoff = Date.now() - (parseInt(days) * 86400000);
+    resolved = resolved.filter(i => new Date(i.resolvedDate).getTime() >= cutoff);
+  }
+  return resolved;
+}
+
+function applyFilters(items) {
+  const search = document.getElementById('issues-search').value.toLowerCase();
+  const staleOnly = document.getElementById('stale-only').checked;
+  return items.filter(i => {
+    for (const [k, v] of Object.entries(filters)) {
+      if (String(i[k] ?? '') !== String(v)) return false;
+    }
+    if (search && !(i.articleTitle || '').toLowerCase().includes(search)) return false;
+    if (staleOnly) {
+      const flags = computeStaleFlags(i);
+      if (flags.length === 0) return false;
+    }
+    return true;
+  });
+}
+
+function sortIssues(items) {
+  const PRIO_RANK = { High: 3, Medium: 2, Low: 1 };
+  return [...items].sort((a, b) => {
+    let av = a[sortKey], bv = b[sortKey];
+    if (sortKey === 'priority') { av = PRIO_RANK[av] ?? 0; bv = PRIO_RANK[bv] ?? 0; }
+    if (sortKey === 'views') { av = av || 0; bv = bv || 0; }
+    if (typeof av === 'string') av = av.toLowerCase();
+    if (typeof bv === 'string') bv = bv.toLowerCase();
+    if (av == null) av = '';
+    if (bv == null) bv = '';
+    if (av < bv) return sortDir === 'asc' ? -1 : 1;
+    if (av > bv) return sortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
+}
+
+function renderIssues() {
+  const all = getCurrentIssues();
+  const filtered = applyFilters(all);
+  const sorted = sortIssues(filtered);
+
+  // Update issues-count tab badge
+  document.getElementById('issues-count').textContent = `(${DATA.issuesOpen.length})`;
+
+  // Summary tiles (computed against currently visible issues)
+  const total = filtered.length;
+  const awaitingSme = filtered.filter(i =>
+    ['Needs SME', 'Needs SME Review', 'Partially Verified'].includes(i.trackerStatus)).length;
+  const unassigned = filtered.filter(i => !i.currentOwner).length;
+  const pmPending = filtered.filter(i => i.pmApproval === 'Pending').length;
+  const stale = filtered.filter(i => computeStaleFlags(i).length > 0).length;
+
+  document.getElementById('issues-summary').innerHTML = `<div class="stats-grid">
+    ${statCard(issuesView === 'open' ? 'Total Open' : 'Total Resolved', fmt.num(total), `of ${all.length} ${issuesView}`, C.accent)}
+    ${statCard('Awaiting SME', fmt.num(awaitingSme), 'Needs SME / SME Review / Partially Verified', C.amber)}
+    ${statCard('Unassigned', fmt.num(unassigned), 'No current owner', C.red)}
+    ${statCard('Stale', fmt.num(stale), 'SME > 14d, PM > 7d, or stuck > 30d', C.red)}
+  </div>`;
+
+  // Result count
+  document.getElementById('result-count').textContent =
+    `${fmt.num(filtered.length)} of ${fmt.num(all.length)} ${issuesView} issues`;
+
+  // Table head
+  const COLUMNS = [
+    { k: 'flags', label: '', sortable: false },
+    { k: 'priority', label: 'Pri' },
+    { k: 'articleTitle', label: 'Article' },
+    { k: 'kind', label: 'Issue Kind' },
+    { k: 'productLine', label: 'Product' },
+    { k: 'audience', label: 'Aud' },
+    { k: 'trackerStatus', label: 'Status' },
+    { k: 'confidence', label: 'Conf' },
+    { k: 'views', label: 'Views' },
+    { k: 'currentOwner', label: 'Owner' },
+    { k: 'smeAssigned', label: 'SME' },
+    { k: 'smeNotifiedDate', label: 'SME Notified' },
+    { k: 'pmApproval', label: 'PM' },
+    { k: 'dateOpened', label: 'Opened' },
+    ...(issuesView === 'resolved' ? [{ k: 'resolvedDate', label: 'Resolved' }] : []),
+  ];
+
+  document.getElementById('issues-thead').innerHTML = `<tr>${COLUMNS.map(c => {
+    const arrow = sortKey === c.k ? (sortDir === 'asc' ? ' <span class="arrow">↑</span>' : ' <span class="arrow">↓</span>') : '';
+    return `<th class="${c.sortable === false ? '' : 'sortable'}" data-key="${c.k}">${c.label}${arrow}</th>`;
+  }).join('')}</tr>`;
+
+  document.getElementById('issues-thead').querySelectorAll('th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.key;
+      if (sortKey === k) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      else { sortKey = k; sortDir = 'desc'; }
+      renderIssues();
+    });
+  });
+
+  // Table body
+  if (sorted.length === 0) {
+    document.getElementById('issues-tbody').innerHTML =
+      `<tr><td colspan="${COLUMNS.length}"><div class="empty-state">No issues match the current filters.</div></td></tr>`;
+    return;
+  }
+
+  const rows = sorted.map(i => {
+    const flags = computeStaleFlags(i);
+    const flagHtml = flags.length === 0 ? '' :
+      flags.map(f => `<span class="flag-icon flag-${f.color}" title="${f.label}"></span>`).join('');
+    const statusColor = STATUS_COLORS[i.trackerStatus] || C.dim;
+    const prodColor = PRODUCT_COLORS[i.productLine] || C.dim;
+    const tagColor = TAG_COLORS[i.tag] || C.dim;
+    const confColor = CONFIDENCE_COLORS[i.confidence] || C.dim;
+    const prioCls = i.priority === 'High' ? 'pill-red' : i.priority === 'Medium' ? 'pill-amber' : 'pill-gray';
+    const smeStaleDays = i.smeNotified && i.smeNotifiedDate ? fmt.daysAgo(i.smeNotifiedDate) : null;
+    const smeColor = smeStaleDays != null && smeStaleDays > 14 ? C.red : 'var(--text-muted)';
+
+    const cells = [
+      `<td>${flagHtml}</td>`,
+      `<td>${pill(i.priority, prioCls)}</td>`,
+      `<td class="title-col"><a href="${escapeHtml(i.articleUrl)}" target="_blank" rel="noopener">${escapeHtml(i.articleTitle)}</a><div style="font-size:11px;color:var(--text-dim);font-family:var(--mono);margin-top:2px">${escapeHtml(i.issueId)}</div></td>`,
+      `<td><div style="font-weight:500;color:var(--text)">${escapeHtml(i.kind || '—')}</div><div style="font-size:11px;color:${tagColor}">${escapeHtml(i.tag || '')}</div></td>`,
+      `<td><span style="color:${prodColor}">${escapeHtml(i.productLine)}</span>${i.productLineSource === 'derived' ? '<span style="font-size:9px;color:var(--text-dim);margin-left:4px">~</span>' : ''}</td>`,
+      `<td>${escapeHtml(i.audience || '')}</td>`,
+      `<td><span style="color:${statusColor}">${escapeHtml(i.trackerStatus)}</span></td>`,
+      `<td><span class="conf-dot" style="background:${confColor}"></span>${escapeHtml(i.confidence || '')}</td>`,
+      `<td style="font-family:var(--mono);font-size:12px">${fmt.num(i.views)}</td>`,
+      `<td>${escapeHtml(i.currentOwner || '—')}</td>`,
+      `<td>${escapeHtml(i.smeAssigned || '—')}</td>`,
+      `<td style="color:${smeColor};font-size:12px">${i.smeNotifiedDate ? `${i.smeNotifiedDate}${smeStaleDays != null ? ` <span style="color:var(--text-dim)">(${smeStaleDays}d)</span>` : ''}` : '—'}</td>`,
+      `<td>${escapeHtml(i.pmApproval || '—')}</td>`,
+      `<td style="font-size:12px">${escapeHtml(i.dateOpened)}</td>`,
+      ...(issuesView === 'resolved' ? [`<td style="font-size:12px">${escapeHtml(i.resolvedDate || '—')}<div style="font-size:11px;color:var(--text-dim)">${escapeHtml(i.resolvedBy || '')}</div></td>`] : []),
+    ];
+    return `<tr>${cells.join('')}</tr>`;
+  }).join('');
+
+  document.getElementById('issues-tbody').innerHTML = rows;
+}
+
+// ============================================================
+// CONTENT GAPS
+// ============================================================
 function buildGaps(d) {
   const intro = `<div style="background:${C.accentDim};border-radius:8px;padding:14px 16px;font-size:13px;color:var(--text-muted)">
-    Based on 22,768 search events (May 2021 – April 2026). Content gaps are topics users search for but can't find answers to.</div>`;
+    Where coverage is missing. Topics users search for but can't find good answers to, plus team-flagged gaps.</div>`;
 
   const gapRows = d.contentGaps.map(g => `<tr>
-    <td class="title-col">"${g.term}"</td>
+    <td class="title-col">"${escapeHtml(g.term)}"</td>
     <td style="font-family:var(--mono);font-size:12px">${g.searches}</td>
-    <td><span class="pill ${g.answerRate===0?'pill-red':g.answerRate<50?'pill-amber':'pill-green'}">${g.answerRate}%</span></td>
-    <td style="font-size:12px;max-width:260px">${g.gap}</td>
+    <td>${pill(g.answerRate + '%', g.answerRate === 0 ? 'pill-red' : g.answerRate < 50 ? 'pill-amber' : 'pill-green')}</td>
+    <td style="font-size:12px;max-width:300px">${escapeHtml(g.gap)}</td>
   </tr>`).join('');
   const gapTable = section('Search Terms with Low or Zero Answer Rates',
     `<div style="overflow-x:auto"><table class="data-table"><thead><tr>
       <th>Search Term</th><th>Searches</th><th>Answer Rate</th><th>Gap</th>
-    </tr></thead><tbody>${gapRows}</tbody></table></div>`, C.red);
+    </tr></thead><tbody>${gapRows}</tbody></table></div>`,
+    C.red);
 
   const goodTags = ['flow','controller','valve','alert','firmware','station','program','sensor','install','basestation']
     .map(kw => `<span class="tag" style="background:${C.greenDim};color:${C.green}">${kw} ✓</span>`).join('');
   const goodSection = section('High-Traffic Keywords — KB is Working Well',
     `<p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Core product keywords all have 92–100% answer rates.</p>
-    <div class="tag-cloud">${goodTags}</div>`, C.green);
+    <div class="tag-cloud">${goodTags}</div>`,
+    C.green);
 
   const teamGaps = [
     {title:'Customer-facing RMA procedure',note:'Multiple team members flagged — only internal version exists',owner:'TBD'},
     {title:'SIM card swap instructions',note:'Shay C.: "Can this be made customer facing?"',owner:'Shay C.'},
     {title:'Decoder error code guide',note:'No comprehensive troubleshooting guide exists',owner:'TBD'},
     {title:'FM350 Installation updates',note:'"Pre-calibrated" language outdated per product changes',owner:'TBD'},
-    {title:'WeatherTRAK Home Page screenshots',note:'Screenshots don\'t match current interface',owner:'TBD'},
+    {title:'WeatherTRAK Home Page screenshots',note:"Screenshots don't match current interface",owner:'TBD'},
     {title:'72-96 Station Controller Overview',note:'Comprehensive guide needed — extension controllers, install, troubleshooting',owner:'TBD'},
   ].map(g => `<div class="gap-row"><div class="gap-header">
     <span class="gap-title">${g.title}</span>
     <span class="gap-owner" style="background:${g.owner==='TBD'?C.redDim:C.purpleDim};color:${g.owner==='TBD'?C.red:C.purple}">${g.owner}</span>
     </div><div class="gap-note">${g.note}</div></div>`).join('');
-  const teamSection = section('Team-Identified Gaps (from Janata\'s Feedback)', teamGaps, C.amber);
+  const teamSection = section("Team-Identified Gaps (from Janata's Feedback)", teamGaps, C.amber);
 
   document.getElementById('tab-gaps').innerHTML = intro + gapTable + goodSection + teamSection;
 }
 
-function buildAI(d) {
-  const ai = d.aiReadiness;
+// ============================================================
+// HJ ANALYTICS — diagnostic lens: where do KB gaps drive support calls
+// ============================================================
+function buildAnalytics(d) {
+  const a = d.kbAnalytics;
+  const intro = `<div style="background:${C.purpleDim};border-radius:8px;padding:14px 16px;font-size:13px;color:var(--text-muted)">
+    Engagement metrics from articles that have findings in the scan. Use view count as primary signal — many articles lack the volume for likes/dislikes/read-through to be meaningful.</div>`;
+
   const stats = `<div class="stats-grid">
-    ${statCard('AI-Ready Articles', '~'+ai.readyPercent+'%', 'Of top 20% (215 of 286)', C.green)}
-    ${statCard('Video Blockers', '44', '22 video-only + 22 need transcription', C.red)}
-    ${statCard('Core Topic Coverage', '92%+', 'Answer rate for main product keywords', C.accent)}
+    ${statCard('Articles with Issues', fmt.num(d.cleanupProgress.scanDiscoveredArticles), 'Surfaced by unified scan', C.amber)}
+    ${statCard('Zero-View Articles', fmt.num(a.zeroViewWithIssues), 'Have issues but never viewed', C.gray)}
+    ${statCard('High Views + Low Read-Through', fmt.num(a.highViewLowReadThrough?.length || 0), 'Viewed but not helpful', C.red)}
   </div>`;
 
-  const blockers = ai.blockers.map((b,i) => `<div class="blocker" style="background:${i===0?C.redDim:'rgba(255,255,255,0.02)'};border-left-color:${i<2?C.red:'transparent'}">
-    <div class="blocker-header">
-      <span class="blocker-title">${b.label}</span>
-      <span class="blocker-count" style="color:${i<2?C.red:C.amber}">${b.count}</span>
-    </div>
-    <div class="blocker-impact">${b.impact}</div>
-  </div>`).join('');
-  const blockerSection = section('AI Readiness Blockers — Ranked by Impact', blockers, C.red);
+  const mostViewedRows = a.mostViewed.map(x => `<tr>
+    <td class="title-col"><a href="${escapeHtml(x.articleUrl)}" target="_blank" rel="noopener">${escapeHtml(x.articleTitle)}</a></td>
+    <td>${pill(x.productLine, 'pill-' + (x.productLine === 'WeatherTRAK' ? 'accent' : x.productLine === 'Baseline' ? 'purple' : x.productLine === 'WaterCompass' ? 'blue' : 'gray'))}</td>
+    <td style="font-family:var(--mono);font-size:12px">${fmt.num(x.views)}</td>
+  </tr>`).join('');
+  const mostViewedSection = section('Most-Viewed Articles with Issues — Highest-Impact Cleanup Targets',
+    `<div style="overflow-x:auto"><table class="data-table"><thead><tr>
+      <th>Article</th><th>Product</th><th>Views</th>
+    </tr></thead><tbody>${mostViewedRows}</tbody></table></div>`,
+    C.red);
 
-  const cards = [
-    {title:'Text content',desc:'Every article needs searchable text — not just videos',status:'75% ready',color:C.green},
-    {title:'Clear procedures',desc:'Numbered steps for every how-to article',status:'Needs audit',color:C.amber},
-    {title:'Defined terms',desc:'HydroPoint-specific terms explained on first use',status:'Needs audit',color:C.amber},
-    {title:'Accurate info',desc:'Firmware versions, procedures match current reality',status:'52% verified',color:C.blue},
-  ].map(r => `<div class="ai-card" style="border-top-color:${r.color}">
-    <h4>${r.title}</h4><p>${r.desc}</p>
-    <span class="status" style="background:${r.color==='#10b981'?C.greenDim:r.color==='#f59e0b'?C.amberDim:C.blueDim};color:${r.color}">${r.status}</span>
-  </div>`).join('');
-  const aiCards = section('What an AI Support Agent Needs', `<div class="ai-grid">${cards}</div>`, C.accent);
+  const leastViewedRows = a.leastViewed.map(x => `<tr>
+    <td class="title-col"><a href="${escapeHtml(x.articleUrl)}" target="_blank" rel="noopener">${escapeHtml(x.articleTitle)}</a></td>
+    <td>${pill(x.productLine, 'pill-gray')}</td>
+    <td style="font-family:var(--mono);font-size:12px">${fmt.num(x.views)}</td>
+  </tr>`).join('');
+  const leastViewedSection = section('Least-Viewed Articles with Issues — Possible Drop Candidates',
+    `<p style="font-size:12px;color:var(--text-dim);margin-bottom:12px">Low-traffic articles with findings. Consider whether these are worth fixing or should be retired.</p>
+    <div style="overflow-x:auto"><table class="data-table"><thead><tr>
+      <th>Article</th><th>Product</th><th>Views</th>
+    </tr></thead><tbody>${leastViewedRows}</tbody></table></div>`,
+    C.gray);
 
-  const timeline = `<div class="gradient-box">
-    <h4>Projected Timeline</h4>
-    <p>At current velocity (58 articles in ~6 weeks), the top 20% cleanup will complete in approximately 3–4 more weeks.
-    Full KB coverage (including next batch of 89 + video transcriptions) is estimated at 8–10 weeks.
-    The AI agent can be deployed on the clean subset while remaining articles are in progress.</p>
-  </div>`;
-
-  document.getElementById('tab-ai').innerHTML = stats + blockerSection + aiCards + timeline;
+  document.getElementById('tab-analytics').innerHTML = intro + stats + mostViewedSection + leastViewedSection;
 }
 
+// ============================================================
 // Tab switching
+// ============================================================
 document.querySelectorAll('.tab').forEach(tab => {
   tab.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -478,20 +870,25 @@ document.querySelectorAll('.tab').forEach(tab => {
   });
 });
 
+// ============================================================
 // Load data
+// ============================================================
 fetch('data.json')
   .then(r => r.json())
   .then(d => {
+    DATA = d;
     document.getElementById('loading').style.display = 'none';
     document.getElementById('app').style.display = 'block';
     document.getElementById('last-updated').textContent =
-      `Helpjuice Knowledge Base — Last updated ${d.lastUpdated} by ${d.updatedBy}`;
+      `Helpjuice Knowledge Base — Last updated ${d.meta.lastUpdated} by ${d.meta.updatedBy}`;
     document.getElementById('footer').textContent =
-      `Data sources: Helpjuice API, HJ Analytics Export, Smartsheet Tracker, Team Project Sheet · Updated by ${d.updatedBy}`;
+      `Data sources: ${d.meta.dataSources.join(' · ')}`;
+
     buildOverview(d);
     buildProgress(d);
+    buildIssues(d);
     buildGaps(d);
-    buildAI(d);
+    buildAnalytics(d);
   })
   .catch(err => {
     document.getElementById('loading').innerHTML =
